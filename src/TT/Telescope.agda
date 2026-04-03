@@ -16,7 +16,7 @@ record Extendable (F : Ctx → Set) : Set where
   field
     tele : {Γ Δ : Ctx} → Telescope Γ Δ → F Γ → F Δ
 
-open Extendable ⦃ ... ⦄ public
+open Extendable {{...}} public
 
 tele-wkn : {Γ Δ : Ctx} → Telescope Γ Δ → Wkn Γ → Wkn Δ
 tele-sub : {Γ Δ : Ctx} → Telescope Γ Δ → Sub Γ → Sub Δ

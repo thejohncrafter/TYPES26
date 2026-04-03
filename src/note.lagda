@@ -414,7 +414,7 @@ context~\AgdaGeneralizable{Γ}.
 module Scope04 where
   open import TT.Syntax
   open import TT.Typing
-  import TT.OpsAdmissibility
+  import TT.Admissibility
   variable
     Γ : Ctx
     A : Typ Γ
@@ -427,9 +427,9 @@ module Scope04 where
   sub-trm-typing : Γ ⊢ t ∷ A → Γ ⊢ σ ∷sub → Γ [ σ ] ⊢ t [ σ ] ∷ A [ σ ]
 \end{code}
 \begin{code}[hide]
-  sub-ctx-typing = TT.OpsAdmissibility.sub-ctx-typing
-  sub-typ-typing = TT.OpsAdmissibility.sub-typ-typing
-  sub-trm-typing = TT.OpsAdmissibility.sub-trm-typing
+  sub-ctx-typing = TT.Admissibility.sub-ctx-typing
+  sub-typ-typing = TT.Admissibility.sub-typ-typing
+  sub-trm-typing = TT.Admissibility.sub-trm-typing
 \end{code}
 \end{AgdaSuppressSpace}
 

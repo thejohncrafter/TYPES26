@@ -31,6 +31,20 @@ module TT.HEq where
   → Γ , A ≅ Δ , B
 ≅-ctx-, refl refl = refl
 
+≅-var-z
+  : {Γ : Ctx} {A : Typ Γ}
+  → {Δ : Ctx} {B : Typ Δ}
+  → Γ ≅ Δ → A ≅ B
+  → z {Γ} {A} ≅ z {Δ} {B}
+≅-var-z refl refl = refl
+  
+≅-var-s
+  : {Γ : Ctx} {A : Typ Γ} {v : Var Γ}
+  → {Δ : Ctx} {B : Typ Δ} {w : Var Δ}
+  → Γ ≅ Δ → A ≅ B → v ≅ w
+  → s {Γ} {A} v ≅ s {Δ} {B} w
+≅-var-s refl refl refl = refl
+
 ≅-typ-Π
   : {Γ : Ctx} {A : Typ Γ} {F : Typ (Γ , A)}
   → {Δ : Ctx} {B : Typ Δ} {G : Typ (Δ , B)}
@@ -72,20 +86,6 @@ module TT.HEq where
   → Γ ≅ Δ → A ≅ B → F ≅ G → f ≅ g → C ≅ D → t ≅ u
   → · A F f C t ≅ · B G g D u
 ≅-trm-· refl refl refl refl refl refl = refl
-
-≅-var-z
-  : {Γ : Ctx} {A : Typ Γ}
-  → {Δ : Ctx} {B : Typ Δ}
-  → Γ ≅ Δ → A ≅ B
-  → z {Γ} {A} ≅ z {Δ} {B}
-≅-var-z refl refl = refl
-  
-≅-var-s
-  : {Γ : Ctx} {A : Typ Γ} {v : Var Γ}
-  → {Δ : Ctx} {B : Typ Δ} {w : Var Δ}
-  → Γ ≅ Δ → A ≅ B → v ≅ w
-  → s {Γ} {A} v ≅ s {Δ} {B} w
-≅-var-s refl refl refl = refl
 
 ≅-wkn-wkn
   : {Γ : Ctx} {A : Typ Γ}
@@ -150,6 +150,27 @@ module TT.HEq where
   → Γ [ σ ] ≅ Δ [ τ ]
 ≅-rew-ctx refl refl = refl
 
+≅-wkn-var
+  : {Γ : Ctx} {v : Var Γ} {σ : Wkn Γ}
+  → {Δ : Ctx} {w : Var Δ} {τ : Wkn Δ}
+  → Γ ≅ Δ → v ≅ w → σ ≅ τ
+  → v [ σ ] ≅ w [ τ ]
+≅-wkn-var refl refl refl = refl
+
+≅-sub-var
+  : {Γ : Ctx} {v : Var Γ} {σ : Sub Γ}
+  → {Δ : Ctx} {w : Var Δ} {τ : Sub Δ}
+  → Γ ≅ Δ → v ≅ w → σ ≅ τ
+  → v [ σ ] ≅ w [ τ ]
+≅-sub-var refl refl refl = refl
+
+≅-rew-var
+  : {Γ : Ctx} {v : Var Γ} {σ : Rew Γ}
+  → {Δ : Ctx} {w : Var Δ} {τ : Rew Δ}
+  → Γ ≅ Δ → v ≅ w → σ ≅ τ
+  → v [ σ ] ≅ w [ τ ]
+≅-rew-var refl refl refl = refl
+
 ≅-wkn-typ
   : {Γ : Ctx} {A : Typ Γ} {σ : Wkn Γ}
   → {Δ : Ctx} {B : Typ Δ} {τ : Wkn Δ}
@@ -191,27 +212,6 @@ module TT.HEq where
   → Γ ≅ Δ → t ≅ u → σ ≅ τ
   → t [ σ ] ≅ u [ τ ]
 ≅-rew-trm refl refl refl = refl
-
-≅-wkn-var
-  : {Γ : Ctx} {v : Var Γ} {σ : Wkn Γ}
-  → {Δ : Ctx} {w : Var Δ} {τ : Wkn Δ}
-  → Γ ≅ Δ → v ≅ w → σ ≅ τ
-  → v [ σ ] ≅ w [ τ ]
-≅-wkn-var refl refl refl = refl
-
-≅-sub-var
-  : {Γ : Ctx} {v : Var Γ} {σ : Sub Γ}
-  → {Δ : Ctx} {w : Var Δ} {τ : Sub Δ}
-  → Γ ≅ Δ → v ≅ w → σ ≅ τ
-  → v [ σ ] ≅ w [ τ ]
-≅-sub-var refl refl refl = refl
-
-≅-rew-var
-  : {Γ : Ctx} {v : Var Γ} {σ : Rew Γ}
-  → {Δ : Ctx} {w : Var Δ} {τ : Rew Δ}
-  → Γ ≅ Δ → v ≅ w → σ ≅ τ
-  → v [ σ ] ≅ w [ τ ]
-≅-rew-var refl refl refl = refl
 
 ≅-wkn-var⊕trm
   : {Γ : Ctx} {x : Var Γ ⊕ Trm Γ} {σ : Wkn Γ}

@@ -1,126 +1,16 @@
 
 open import OpsNotation
+open import HEq
 
 open import TT.Syntax
 
 module TT.Typing where
 
-data _⊢_≡0T_ : (Γ : Ctx) (A B : Typ Γ) → Set
-infix 4 _⊢_≡0T_
-data _⊢_≡0T_ where
+data _⊢_≡_    : (Γ : Ctx) (A B : Typ Γ) → Set
+data _⊢_≡_∷_  : (Γ : Ctx) (t u : Trm Γ) (A : Typ Γ) → Set
 
-data _⊢_≡0t_ : (Γ : Ctx) (t u : Trm Γ) → Set
-infix 4 _⊢_≡0t_
-data _⊢_≡0t_ where
-  β : {Γ : Ctx} {A : Typ Γ} {F : Typ (Γ , A)} {f : Trm (Γ , A)} {B : Typ Γ} {t : Trm Γ}
-    → Γ ⊢ · A F (ƛ A F f) B t ≡0t f [ sub t ]
-  η : {Γ : Ctx} {A : Typ Γ} {F : Typ (Γ , A)} {f : Trm Γ}
-    → Γ ⊢ f ≡0t ƛ A F (· (A [ wkn A ]) (F [ wkn A , A ]) (f [ wkn A ]) (A [ wkn A ]) (` (A [ wkn A ]) z))
-
-data _⊢_≡1T_ : (Γ : Ctx) (A B : Typ Γ) → Set
-data _⊢_≡1t_ : (Γ : Ctx) (t u : Trm Γ) → Set
-data _⊢_≡T_ : (Γ : Ctx) (A B : Typ Γ) → Set
-data _⊢_≡t_ : (Γ : Ctx) (t u : Trm Γ) → Set
-
-infix 4 _⊢_≡1T_
-infix 4 _⊢_≡1t_
-infix 4 _⊢_≡T_
-infix 4 _⊢_≡t_
-
-data _⊢_≡1T_ where
-  rew : {Γ : Ctx} {A B : Typ Γ} → Γ ⊢ A ≡0T B → Γ ⊢ A ≡1T B
-  Π₁ : {Γ : Ctx}
-     → {A B : Typ Γ} → Γ ⊢ A ≡1T B
-     → (F : Typ (Γ , A))
-     → Γ ⊢ Π A F ≡1T Π B (F [ rew A B ])
-  Π₂ : {Γ : Ctx}
-     → (A : Typ Γ)
-     → {F G : Typ (Γ , A)} → Γ , A ⊢ F ≡1T G
-     → Γ ⊢ Π A F ≡1T Π A G
-  E  : {Γ : Ctx}
-     → {t u : Trm Γ} → Γ ⊢ t ≡1t u
-     → Γ ⊢ E t ≡1T E u
-
-data _⊢_≡1t_ where
-  rew : {Γ : Ctx} {t u : Trm Γ} → Γ ⊢ t ≡0t u → Γ ⊢ t ≡1t u
-  ƛ₁ : {Γ : Ctx}
-     → {A B : Typ Γ} → Γ ⊢ A ≡1T B
-     → (F : Typ (Γ , A))
-     → (f : Trm (Γ , A))
-     → Γ ⊢ ƛ A F f ≡1t ƛ B (F [ rew A B ]) (f [ rew A B ])
-  ƛ₂ : {Γ : Ctx}
-     → (A : Typ Γ)
-     → {F G : Typ (Γ , A)} → Γ , A ⊢ F ≡1T G
-     → (f : Trm (Γ , A))
-     → Γ ⊢ ƛ A F f ≡1t ƛ A G f
-  ƛ₃ : {Γ : Ctx}
-     → (A : Typ Γ)
-     → (F : Typ (Γ , A))
-     → {f g : Trm (Γ , A)} → Γ , A ⊢ f ≡1t g
-     → Γ ⊢ ƛ A F f ≡1t ƛ A F g
-  ·₁ : {Γ : Ctx}
-     → {A C : Typ Γ} → Γ ⊢ A ≡1T C
-     → (F : Typ (Γ , A))
-     → (f : Trm Γ)
-     → (B : Typ Γ)
-     → (t : Trm Γ)
-     → Γ ⊢ · A F f B t ≡1t · C (F [ rew A C ]) f B t
-  ·₂ : {Γ : Ctx}
-     → (A : Typ Γ)
-     → {F G : Typ (Γ , A)} → Γ , A ⊢ F ≡1T G
-     → (f : Trm Γ)
-     → (B : Typ Γ)
-     → (t : Trm Γ)
-     → Γ ⊢ · A F f B t ≡1t · A G f B t
-  ·₃ : {Γ : Ctx}
-     → (A : Typ Γ)
-     → (F : Typ (Γ , A))
-     → {f g : Trm Γ} → Γ ⊢ f ≡1t g
-     → (B : Typ Γ)
-     → (t : Trm Γ)
-     → Γ ⊢ · A F f B t ≡1t · A F g B t
-  ·₄ : {Γ : Ctx}
-     → (A : Typ Γ)
-     → (F : Typ (Γ , A))
-     → (f : Trm Γ)
-     → {B D : Typ Γ} → Γ ⊢ B ≡1T D
-     → (t : Trm Γ)
-     → Γ ⊢ · A F f B t ≡1t · A F f D t
-  ·₅ : {Γ : Ctx}
-     → (A : Typ Γ)
-     → (F : Typ (Γ , A))
-     → (f : Trm Γ)
-     → (B : Typ Γ)
-     → {t u : Trm Γ} → Γ ⊢ t ≡1t u
-     → Γ ⊢ · A F f B t ≡1t · A F f B u
-
-data _⊢_≡T_ where
-  rew→ : {Γ : Ctx}
-      → {A B : Typ Γ} → Γ ⊢ A ≡1T B
-      → Γ ⊢ A ≡T B
-  rew← : {Γ : Ctx}
-      → {A B : Typ Γ} → Γ ⊢ A ≡1T B
-      → Γ ⊢ B ≡T A
-  refl : {Γ : Ctx} {A : Typ Γ}
-       → Γ ⊢ A ≡T A
-  trans : {Γ : Ctx} {A B C : Typ Γ}
-        → Γ ⊢ A ≡T B
-        → Γ ⊢ B ≡T C
-        → Γ ⊢ A ≡T C
-
-data _⊢_≡t_ where
-  rew→ : {Γ : Ctx}
-      → {t u : Trm Γ} → Γ ⊢ t ≡1t u
-      → Γ ⊢ t ≡t u
-  rew← : {Γ : Ctx}
-      → {t u : Trm Γ} → Γ ⊢ t ≡1t u
-      → Γ ⊢ t ≡t u
-  refl : {Γ : Ctx} {t : Trm Γ}
-       → Γ ⊢ t ≡t t
-  trans : {Γ : Ctx} {s t u : Trm Γ}
-        → Γ ⊢ s ≡t t
-        → Γ ⊢ t ≡t u
-        → Γ ⊢ s ≡t u
+infix 4 _⊢_≡_
+infix 4 _⊢_≡_∷_
 
 data _⊢ : (Γ : Ctx) → Set
 data _⊢_ : (Γ : Ctx) (A : Typ Γ) → Set
@@ -130,6 +20,169 @@ infix 4 _⊢
 infix 4 _⊢_
 infix 4 _⊢_∷_
 
+data _⊢_≡_ where
+  -- generators: none at the moment
+
+  -- reflexive closure
+  refl : {Γ : Ctx}   → Γ ⊢
+       → {A : Typ Γ} → Γ ⊢ A
+       → Γ ⊢ A ≡ A
+
+  -- transitive closure
+  trans : {Γ : Ctx}   → Γ ⊢
+        → {A : Typ Γ} → Γ ⊢ A
+        → {B : Typ Γ} → Γ ⊢ B
+        → {C : Typ Γ} → Γ ⊢ C
+        → Γ ⊢ A ≡ B
+        → Γ ⊢ B ≡ C
+        → Γ ⊢ A ≡ C
+
+  -- symmetric closure
+  symm : {Γ : Ctx}   → Γ ⊢
+       → {A : Typ Γ} → Γ ⊢ A
+       → {B : Typ Γ} → Γ ⊢ B
+       → Γ ⊢ A ≡ B
+       → Γ ⊢ B ≡ A
+
+  -- congruence closure
+  Π₁ : {Γ : Ctx}         → Γ ⊢
+     → {A B : Typ Γ}     → Γ ⊢ A → Γ ⊢ B → Γ ⊢ A ≡ B
+     → {F : Typ (Γ , A)} → Γ , A ⊢ F
+     → Γ ⊢ Π A F ≡ Π B (F [ rew A B ])
+  Π₂ : {Γ : Ctx}           → Γ ⊢
+     → {A : Typ Γ}         → Γ ⊢ A
+     → {F G : Typ (Γ , A)} → Γ , A ⊢ F
+                           → Γ , A ⊢ G
+                           → Γ , A ⊢ F ≡ G
+     → Γ ⊢ Π A F ≡ Π A G
+  E  : {Γ : Ctx}     → Γ ⊢
+     → {t u : Trm Γ} → Γ ⊢ t ∷ U
+                     → Γ ⊢ u ∷ U
+                     → Γ ⊢ t ≡ u ∷ U
+     → Γ ⊢ E t ≡ E u
+
+data _⊢_≡_∷_ where
+  -- generators
+  β : {Γ : Ctx}         → Γ ⊢
+    → {A : Typ Γ}       → Γ ⊢ A
+    → {F : Typ (Γ , A)} → Γ , A ⊢ F
+    → {f : Trm (Γ , A)} → Γ , A ⊢ f ∷ F
+    → {B : Typ Γ}       → Γ ⊢ B
+    → {t : Trm Γ}       → Γ ⊢ t ∷ B
+    → Γ ⊢ A ≡ B
+    → Γ ⊢ · A F (ƛ A F f) B t
+        ≡ f [ sub t ]
+        ∷ F [ sub t ]
+  η : {Γ : Ctx}         → Γ ⊢
+    → {A : Typ Γ}       → Γ ⊢ A
+    → {F : Typ (Γ , A)} → Γ , A ⊢ F
+    → {f : Trm Γ}       → Γ ⊢ f ∷ Π A F
+    → Γ ⊢ f
+        ≡ ƛ A F (· (A [ wkn A ]) (F [ wkn A , A ]) (f [ wkn A ]) (A [ wkn A ]) (` (A [ wkn A ]) z))
+        ∷ Π A F
+
+  -- reflexive closure
+  refl : {Γ : Ctx}   → Γ ⊢
+       → {A : Typ Γ} → Γ ⊢ A
+       → {t : Trm Γ} → Γ ⊢ t ∷ A
+       → Γ ⊢ t ≡ t ∷ A
+
+  -- transitive closure
+  trans : {Γ : Ctx}   → Γ ⊢
+        → {A : Typ Γ} → Γ ⊢ A
+        → {s : Trm Γ} → Γ ⊢ s ∷ A
+        → {t : Trm Γ} → Γ ⊢ t ∷ A
+        → {u : Trm Γ} → Γ ⊢ u ∷ A
+        → Γ ⊢ s ≡ t ∷ A
+        → Γ ⊢ t ≡ u ∷ A
+        → Γ ⊢ s ≡ u ∷ A
+
+  -- symmetric closure
+  symm : {Γ : Ctx} → Γ ⊢
+       → {A : Typ Γ} → Γ ⊢ A
+       → {t : Trm Γ} → Γ ⊢ t ∷ A
+       → {u : Trm Γ} → Γ ⊢ u ∷ A
+       → Γ ⊢ t ≡ u ∷ A
+       → Γ ⊢ u ≡ t ∷ A
+
+  -- congruence closure
+  conv : {Γ : Ctx}     → Γ ⊢
+       → {A B : Typ Γ} → Γ ⊢ A
+                       → Γ ⊢ B
+                       → Γ ⊢ A ≡ B
+       → {t : Trm Γ}   → Γ ⊢ t ∷ A
+       → {u : Trm Γ}   → Γ ⊢ u ∷ A
+                       → Γ ⊢ t ≡ u ∷ A
+       → Γ ⊢ t ≡ u ∷ B
+
+  -- congruence closure: minimal dependent type theory
+  ƛ₁ : {Γ : Ctx}         → Γ ⊢
+     → {A B : Typ Γ}     → Γ ⊢ A
+                         → Γ ⊢ B
+                         → Γ ⊢ A ≡ B
+     → {F : Typ (Γ , A)} → Γ , A ⊢ F
+     → {f : Trm (Γ , A)} → Γ , A ⊢ f ∷ F
+     → Γ ⊢ ƛ A F f ≡ ƛ B (F [ rew A B ]) (f [ rew A B ]) ∷ Π A F
+  ƛ₂ : {Γ : Ctx}           → Γ ⊢
+     → {A : Typ Γ}         → Γ ⊢ A
+     → {F G : Typ (Γ , A)} → Γ , A ⊢ F
+                           → Γ , A ⊢ G
+                           → Γ , A ⊢ F ≡ G
+     → {f : Trm (Γ , A)}   → Γ , A ⊢ f ∷ F
+     → Γ ⊢ ƛ A F f ≡ ƛ A G f ∷ Π A F
+  ƛ₃ : {Γ : Ctx}           → Γ ⊢
+     → {A : Typ Γ}         → Γ ⊢ A
+     → {F : Typ (Γ , A)}   → Γ , A ⊢ F
+     → {f g : Trm (Γ , A)} → Γ , A ⊢ f ∷ F
+                           → Γ , A ⊢ g ∷ F
+                           → Γ , A ⊢ f ≡ g ∷ F
+     → Γ ⊢ ƛ A F f ≡ ƛ A F g ∷ Π A F
+  ·₁ : {Γ : Ctx}         → Γ ⊢
+     → {A C : Typ Γ}     → Γ ⊢ A
+                         → Γ ⊢ C
+                         → Γ ⊢ A ≡ C
+     → {F : Typ (Γ , A)} → Γ , A ⊢ F
+     → {f : Trm Γ}       → Γ ⊢ f ∷ Π A F
+     → {B : Typ Γ}       → Γ ⊢ B
+     → {t : Trm Γ}       → Γ ⊢ t ∷ B
+     → Γ ⊢ · A F f B t ≡ · C (F [ rew A C ]) f B t ∷ F [ sub t ]
+  ·₂ : {Γ : Ctx}           → Γ ⊢
+     → {A : Typ Γ}         → Γ ⊢ A
+     → {F G : Typ (Γ , A)} → Γ , A ⊢ F
+                           → Γ , A ⊢ G
+                           → Γ , A ⊢ F ≡ G
+     → {f : Trm Γ}         → Γ ⊢ f ∷ Π A F
+     → {B : Typ Γ}         → Γ ⊢ B
+     → {t : Trm Γ}         → Γ ⊢ t ∷ B
+     → Γ ⊢ · A F f B t ≡ · A G f B t ∷ F [ sub t ]
+  ·₃ : {Γ : Ctx}         → Γ ⊢
+     → {A : Typ Γ}       → Γ ⊢ A
+     → {F : Typ (Γ , A)} → Γ , A ⊢ F
+     → {f g : Trm Γ}     → Γ ⊢ f ∷ Π A F
+                         → Γ ⊢ g ∷ Π A F
+                         → Γ ⊢ f ≡ g ∷ Π A F
+     → {B : Typ Γ}       → Γ ⊢ B
+     → {t : Trm Γ}       → Γ ⊢ t ∷ B
+     → Γ ⊢ · A F f B t ≡ · A F g B t ∷ F [ sub t ]
+  ·₄ : {Γ : Ctx}         → Γ ⊢
+     → {A : Typ Γ}       → Γ ⊢ A
+     → {F : Typ (Γ , A)} → Γ , A ⊢ F
+     → {f : Trm Γ}       → Γ ⊢ f ∷ Π A F
+     → {B D : Typ Γ}     → Γ ⊢ B
+                         → Γ ⊢ D
+                         → Γ ⊢ B ≡ D
+     → {t : Trm Γ}       → Γ ⊢ t ∷ B
+     → Γ ⊢ · A F f B t ≡ · A F f D t ∷ F [ sub t ]
+  ·₅ : {Γ : Ctx}         → Γ ⊢
+     → {A : Typ Γ}       → Γ ⊢ A
+     → {F : Typ (Γ , A)} → Γ , A ⊢ F
+     → {f : Trm Γ}       → Γ ⊢ f ∷ Π A F
+     → {B : Typ Γ}       → Γ ⊢ B
+     → {t u : Trm Γ}     → Γ ⊢ t ∷ B
+                         → Γ ⊢ u ∷ B
+                         → Γ ⊢ t ≡ u ∷ B
+     → Γ ⊢ · A F f B t ≡ · A F f B u ∷ F [ sub t ]
+
 data _⊢ where
   [◆] : ◆ ⊢
   [,] : {Γ : Ctx} {A : Typ Γ}
@@ -137,6 +190,7 @@ data _⊢ where
       → Γ , A ⊢
 
 data _⊢_ where
+  -- minimal dependent type theory
   [Π] : {Γ : Ctx} {A : Typ Γ} {F : Typ (Γ , A)}
       → Γ ⊢ → Γ ⊢ A → Γ , A ⊢ F
       → Γ ⊢ Π A F
@@ -150,18 +204,20 @@ data _⊢_ where
 data _⊢_∷_ where
   conv : {Γ : Ctx} {A B : Typ Γ} {t : Trm Γ}
        → Γ ⊢ → Γ ⊢ A → Γ ⊢ B → Γ ⊢ t ∷ A
-       → Γ ⊢ A ≡T B
+       → Γ ⊢ A ≡ B
        → Γ ⊢ t ∷ B
   [`] : {Γ : Ctx} {A : Typ Γ} {v : Var Γ}
       → Γ ⊢ → Γ ⊢ A
-      → Γ ⊢ var-typ v ≡T A
+      → Γ ⊢ var-typ v ≡ A
       → Γ ⊢ ` A v ∷ A
+      
+  -- minimal dependent type theory
   [ƛ] : {Γ : Ctx} {A : Typ Γ} {F : Typ (Γ , A)} {f : Trm (Γ , A)}
       → Γ ⊢ → Γ ⊢ A → Γ , A ⊢ F → Γ , A ⊢ f ∷ F
       → Γ ⊢ ƛ A F f ∷ Π A F
   [·] : {Γ : Ctx} {A : Typ Γ} {F : Typ (Γ , A)} {f : Trm Γ} {B : Typ Γ} {t : Trm Γ}
       → Γ ⊢ → Γ ⊢ A → Γ , A ⊢ F → Γ ⊢ f ∷ Π A F → Γ ⊢ B → Γ ⊢ t ∷ B
-      → Γ ⊢ A ≡T B
+      → Γ ⊢ A ≡ B
       → Γ ⊢ · A F f B t ∷ F [ sub t ]
 
 data _⊢_∷wkn : (Γ : Ctx) (σ : Wkn Γ) → Set
@@ -191,7 +247,7 @@ infix 4 _⊢_∷rew
 
 data _⊢_∷rew where
   [rew] : {Γ : Ctx} {A B : Typ Γ}
-        → Γ ⊢ → Γ ⊢ A → Γ ⊢ B → Γ ⊢ A ≡T B
+        → Γ ⊢ → Γ ⊢ A → Γ ⊢ B → Γ ⊢ B ≡ A
         → Γ , A ⊢ rew A B ∷rew
   [,]   : {Γ : Ctx} {σ : Rew Γ} {A : Typ Γ}
         → Γ ⊢ → Γ ⊢ σ ∷rew → Γ ⊢ A
