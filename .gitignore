@@ -27,8 +27,8 @@ abstract/agda.sty
 *.ptb
 
 ## Don't push compiled latex
-*.dvi
-*.pdf
+abstract/*.dvi
+abstract/*.pdf
 
 # beamer
 *.nav

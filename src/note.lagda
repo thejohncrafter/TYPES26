@@ -147,7 +147,7 @@ schemes of the underlying data types, and to the many definitional equations
 that our definitions satisfy, our proofs are straightforward.
 
 All of this work is formalized in Agda~\citep{Agda}. Below, our code excerpts
-are also written in Agda.
+are also written in Agda. Our sources are avialable online\footnote{\url{https://github.com/thejohncrafter/TYPES26}}.
 
 \begin{code}[hide]
 module Scope01 where
